@@ -433,6 +433,8 @@ body:has(#screen.mobile) #modal.clipView .verticalClip{height:min(66dvh,610px)}
 .mobile .gf .internal .priceRow.tableHead span{font-size:13px}
 #screen:has(.internal){overflow-anchor:none}
 
+body.longBlocks #studio{position:fixed;inset:0;visibility:hidden;pointer-events:none}
+body.longBlocks{background:white;overflow-y:auto}
 
 /* Внутри .shared используются сетка, цвета, типографика, элементы управления
    и адаптация из home.css. Здесь только контент, которого на главной нет. */
@@ -4323,7 +4325,8 @@ const designTasks=[
  ['Поля и состояния','Дата и время приёмки',22,35,'Добавить в готовую форму поля даты и времени. Показать заполненное поле и ошибку при выборе прошедшей даты','date']
 ]
 let board,boardTitle
-const isBoard=()=>/^#\/designer(?:#|$)/.test(location.hash)
+const isLongPage=()=>location.hash==='#/blocks'
+const isBoard=()=>isLongPage()||/^#\/designer(?:#|$)/.test(location.hash)
 function designBoard(){
  if(modal.open)modal.close()
  if(board){board.hidden=false;$('#studio').inert=true;document.title='Блоки для дизайнера · Гефест';board.focusTask();return}
@@ -4338,7 +4341,7 @@ function designBoard(){
  const number=i=>String(i+1).padStart(2,'0')
  const url=i=>'#/designer#'+number(i)
  const start=document.createElement('div')
- start.innerHTML=`<header><div class="row"><a href="#/" class="brand">ГЕФЕСТ</a><span>Задание дизайнеру</span><a class="source" href="#pages">Все страницы</a></div></header>
+ start.innerHTML=`<header><div class="row"><a href="#/" class="brand">ГЕФЕСТ</a><span>Задание дизайнеру</span><a class="source" href="#/blocks">Все блоки подряд</a><a class="source" href="#pages">Все страницы</a></div></header>
  <main><div class="intro"><h1>Блоки внутренних страниц</h1><p>Для каждого примера подготовить макеты для компьютера и телефона. Общие блоки, стили и компоненты взять с главной. Красным отмечены материалы на согласование. Чтобы проверить интерактивные элементы, откройте ссылку с названием страницы рядом с заданием.</p></div>
  <div class="tools"><select aria-label="Перейти к блоку"><option value="">Все задания · ${designTasks.length}</option>${groups.map(g=>'<optgroup label="'+g+'">'+chart(designTasks,([group,t],i)=>group===g?'<option value="'+url(i)+'">'+number(i)+'　'+t+'</option>':'')+'</optgroup>').join('')}</select><div class="views"><button data-size="desktop">Компьютер</button><button data-size="mobile">Телефон</button></div><a href="#/designer" class="up">К началу ↑</a></div>
  <div class="contents">${groups.map(g=>'<section><h2>'+g+'</h2>'+chart(designTasks,([group,t],i)=>group===g?'<a href="'+url(i)+'"><small>'+number(i)+'</small>'+t+'</a>':'')+'</section>').join('')}</div>
@@ -4356,9 +4359,30 @@ function designBoard(){
   childrenOf(list,'.preview').forEach(x=>pick(x.shadowRoot,'#screen').className=phone?'mobile':'desktop')
  }
  window.addEventListener('resize',()=>{
-  if(window.innerWidth<=980&&!phone){phone=true;view()}
+  if(isLongPage()){phone=window.innerWidth<981;view()}
+  else if(window.innerWidth<=980&&!phone){phone=true;view()}
  })
  host.focusTask=()=>{
+  const plain=isLongPage()
+  if(plain!==host.classList.contains('continuous')){
+   host.classList.toggle('continuous',plain)
+   const top=list.children[1].querySelector('.preview').shadowRoot
+   const introPage=getPage(plain?12:44)
+   fill(top,'#b4 h1',introPage.h1)
+   fill(top,'#b4 p',introPage.copy.lead)
+   phone=window.innerWidth<981
+   view()
+   for(const wrap of childrenOf(list,'.preview')){
+    const canvas=pick(wrap.shadowRoot,'#screen')
+    canvas.inert=!plain
+    if(plain)for(const el of childrenOf(canvas,'a,button,input,textarea,select,summary'))el.tabIndex=-1
+   }
+  }
+  if(plain){
+   document.title='Все новые блоки · Гефест'
+   window.scrollTo(0,0)
+   return
+  }
   const idx=designTasks.findIndex((r,i)=>url(i)===location.hash)
   select.value=idx<0?'':url(idx)
   if(idx<0)host.scrollTop=0
@@ -4390,6 +4414,12 @@ function designBoard(){
     graphic.style.setProperty('width',graphic.matches('.art')?'var(--schemeWidth)':'100%','important')
     graphic.style.setProperty('height','auto','important')
    }
+  }
+  if(kind==='fields'){
+   const label=document.createElement('h3')
+   label.className='fieldCaption'
+   label.textContent=el.matches('form')?'Запись на приёмку':current.id===48&&$('#objectType').selectedIndex===1?'Ремонт дома':task.querySelector('.preview')?'Дизайн интерьера':'Ремонт помещения'
+   frame.append(label)
   }
   frame.append(clone)
   pick(scope,'#screen').inert=true
@@ -4503,17 +4533,41 @@ small{font-size:13px;color:var(--a);font-weight:550;font-variant-numeric:tabular
 .guide h2{font-size:clamp(25px,2.4vw,39px);line-height:1.15;letter-spacing:-.04em;margin-top:6px}.guide p{margin-top:8px;font-size:16px}.guide .source{font-size:14px;max-width:230px;flex-shrink:0;text-align:right}
 .preview{margin:auto;overflow:hidden;background:white}.phone .preview{max-width:390px;box-shadow:0 0 0 1px #dae2eb}
 .phone .task{background:#e5eaf1}
+:host(.continuous){position:relative;inset:auto;overflow:visible;background:white;z-index:auto;--pad:inherit}
+:host(.continuous) :is(header,.intro,.tools,.contents,.guide){display:none}
+:host(.continuous) .list .task,:host(.continuous) .list .preview{max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:white}
+:host(.continuous) .preview{user-select:text}
+:host(.continuous) .list{display:flex;flex-direction:column}
+:host(.continuous) .task:nth-child(5){order:5}
+:host(.continuous) .task:last-child{order:2}
+:host(.continuous) .task:nth-child(27),:host(.continuous) .task:nth-child(28){order:3}
+@media(min-width:981px){
+ :host(.continuous) .list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ :host(.continuous) .task{grid-column:1/-1}
+ :host(.continuous) .task:nth-child(27){grid-column:1;grid-row:span 2}
+ :host(.continuous) .list .task:last-child{order:4;grid-column:2/4}
+ :host(.continuous) .task:nth-child(28){grid-column:2/4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ :host(.continuous) .task:nth-child(28) .preview{width:100%}
+}
 @media(hover:hover){a:hover{color:var(--a);text-decoration:underline}}
 .guide .source+.source{margin-left:0}.guide .source{min-width:120px}.guide div{min-width:0}.preview+.preview{border-top:1px solid #dce3eb}@media(max-width:980px){.contents{grid-template-columns:repeat(2,minmax(0,1fr))}.guide{display:block}.guide .source{display:inline-block;margin-top:14px;margin-right:12px;text-align:left}.views{display:none}}
 @media(max-width:680px){.contents{grid-template-columns:1fr;gap:24px}.row span{display:none}.row{height:56px}.tools{gap:10px}.up{font-size:13px}select{padding:10px 6px}.guide{padding-block:22px}.task{margin-bottom:20px}}
 `
 const designerPreviewCSS=`
 #screen,#screen.mobile,#screen.desktop{display:block;position:relative;overflow:hidden;height:auto;min-height:0;width:100%;max-width:none;transform:none;border:0;border-radius:0;box-shadow:none;background:white}
+#screen:not([inert]) :is(input,textarea,select,a,button,summary){pointer-events:none}
+#screen:not([inert]) :is(p,h1,h2,h3,span,article){user-select:text}
 #screen .gf{width:100%;display:block;--schemeWidth:62%}#screen.mobile .gf{--schemeWidth:48%}
 #screen .gf .internal{display:flow-root}
 #screen .internal.inset{max-width:1350px;padding:38px var(--pad);margin:auto}
 #screen .internal.fields{max-width:680px;padding:28px var(--pad);margin:auto}
+#screen[inert] .fieldCaption{display:none}
+#screen:not([inert]) .fieldCaption{margin-bottom:20px}
+#screen.desktop:not([inert]) .internal.fields{padding:42px clamp(18px,2.4vw,48px)}
 #screen .internal.fields label{display:block;margin:10px 0}
+#screen:not([inert]) .internal.fields .calcDiscount{display:flex;align-items:flex-start;gap:10px;line-height:1.35}
+#screen:not([inert]) .internal.fields .calcDiscount small{display:block;margin-top:5px;color:var(--mut)}
+#screen:not([inert]) .internal.fields .calcDiscount input{flex-shrink:0;margin-top:2px}
 #screen .internal.fields :is(select,input:not([type=checkbox])){display:block;width:100%;padding:12px;border:1px solid #ccd7e5;background:white;border-radius:8px;font:inherit;color:inherit}
 #screen .dialogView{background:#edf1f6;padding:24px 12px}
 #screen #modal{display:block;position:relative;inset:auto;max-height:none;height:auto;margin:auto;max-width:100%;transform:none;opacity:1}
@@ -4546,7 +4600,7 @@ function directory(){
   })
   return '<section><h3>'+label+'</h3>'+links.join('')+'</section>'
  })
- pop('Гефест · 56 страниц',`<div class="directory"><p>Главная и 55 внутренних страниц. <a class="flat" href="#/designer">Блоки для дизайнера ↗</a> ${red('Красным')} отмечены данные для сверки. В нижней панели можно перейти к нужному блоку и переключить вид для телефона или компьютера</p><label>Найти страницу<input type="search" placeholder="Например, приёмка или стяжка" autocomplete="off"></label><div class="catalogue">${sections.join('')}</div><p class="noMatch" role="status" hidden>Ничего не найдено. Попробуйте другое название</p></div>`,true)
+ pop('Гефест · 56 страниц',`<div class="directory"><p>Главная и 55 внутренних страниц. <a class="flat" href="#/blocks">Все новые блоки подряд ↗</a> <a class="flat" href="#/designer">Блоки для дизайнера ↗</a> ${red('Красным')} отмечены данные для сверки. В нижней панели можно перейти к нужному блоку и переключить вид для телефона или компьютера</p><label>Найти страницу<input type="search" placeholder="Например, приёмка или стяжка" autocomplete="off"></label><div class="catalogue">${sections.join('')}</div><p class="noMatch" role="status" hidden>Ничего не найдено. Попробуйте другое название</p></div>`,true)
  const key=s=>s.toLowerCase().replaceAll('ё','е').trim()
  $('.directory input').oninput=e=>{
   const s=key(e.target.value)
@@ -4658,6 +4712,7 @@ function bindInner(p){
  if($('#vacancyDemo'))$('#vacancyDemo').onclick=()=>pop('Пример вакансии · прораб','<p>Демонстрация открытого набора. Вакансия не подтверждена</p><h3>Задачи</h3><p>Организовывать работу мастеров, проверять этапы и готовить отчёты</p><p>Требования, условия, график и оплата — '+red('уточнить')+'</p>'+form('popup','Проверить отклик'))
 }
 function showRoute(back,sourcePath){
+ if(!sourcePath)document.body.classList.toggle('longBlocks',isLongPage())
  if(!sourcePath&&isBoard()){designBoard();return}
  if(!sourcePath&&board){
   board.hidden=true;$('#studio').inert=false;document.title=boardTitle
