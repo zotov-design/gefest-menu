@@ -4537,7 +4537,7 @@ small{font-size:13px;color:var(--a);font-weight:550;font-variant-numeric:tabular
 .contents small{padding-top:2px}.task{scroll-margin-top:72px;margin:0 auto 34px;background:white}
 .guide{padding-block:28px;justify-content:space-between;border-top:3px solid var(--a);border-bottom:1px solid #dce3ec;background:#f7f9fc}
 .guide h2{font-size:clamp(25px,2.4vw,39px);line-height:1.15;letter-spacing:-.04em;margin-top:6px}.guide p{margin-top:8px;font-size:16px}.guide .source{font-size:14px;max-width:230px;flex-shrink:0;text-align:right}
-.preview{margin:auto;overflow:hidden;background:white}.phone .preview{max-width:390px;box-shadow:0 0 0 1px #dae2eb}
+.preview{margin:auto;overflow:clip;background:white}.phone .preview{max-width:390px;box-shadow:0 0 0 1px #dae2eb}
 .phone .task{background:#e5eaf1}
 :host(.continuous){position:relative;inset:auto;overflow:visible;background:white;z-index:auto;--pad:inherit}
 :host(.continuous) :is(header,.intro,.tools,.contents,.guide){display:none}
@@ -4564,6 +4564,7 @@ const designerPreviewCSS=`
 #screen,#screen.mobile,#screen.desktop{display:block;position:relative;overflow:hidden;height:auto;min-height:0;width:100%;max-width:none;transform:none;border:0;border-radius:0;box-shadow:none;background:white}
 #screen:not([inert]) :is(input,textarea,select,a,button,summary){pointer-events:none}
 #screen:not([inert]) :is(p,h1,h2,h3,span,article){user-select:text}
+#screen.desktop,#screen.mobile,#screen #modal,#screen #modalBody{overscroll-behavior-y:auto;overflow:clip}
 #screen .gf{width:100%;display:block;--schemeWidth:62%}#screen.mobile .gf{--schemeWidth:48%}
 #screen .gf .internal{display:flow-root}
 #screen .internal.inset{max-width:1350px;padding:38px var(--pad);margin:auto}
@@ -4589,6 +4590,9 @@ const designerPreviewCSS=`
 #screen .internal .fields input{min-width:0}
 #screen.mobile .internal.fields,#screen.mobile .internal.inset{padding:24px 20px}
 `
+
+// Статические образцы передают вертикальную прокрутку длинной странице.
+
 
 const $bar=$('.bar'),picker=document.createElement('select')
 picker.setAttribute('aria-label','Выбрать страницу')
