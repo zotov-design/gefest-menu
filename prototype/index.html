@@ -4293,21 +4293,21 @@ const flatContact={
 }
 
 // Служебная страница. В задании один образец на композицию.
-const designTasks=[
+const designSources=[
  ['Навигация','Хлебные крошки',12,2,'Показать вложенность раздела и перенос длинного названия текущей страницы'],
- ['Навигация','Заголовок информационной страницы',44,4,'Заголовок и вводный текст без обложки. Один шаблон для блога, портфолио, вакансий и других разделов'],
+ ['Навигация','Заголовок информационной страницы',47,4,'Заголовок и вводный текст без обложки. Один шаблон для блога, портфолио, вакансий и других разделов'],
  ['Навигация','Выбор раздела услуг',17,5,'Карточки со ссылками на дочерние страницы. Предусмотреть от трёх до пяти ссылок и длинные названия'],
  ['Навигация','Выбор задачи для заявки',25,5,'Показать обычную и выбранную карточку. Название выбранной задачи попадает в форму'],
  ['Навигация','Смежные услуги',15,19,'Группа ссылок над футером. Этот же шаблон использовать для ссылок по теме статьи и полезных разделов'],
  ['Услуги','Состав работ',8,7,'Иллюстрация и список работ с пояснениями. Под списком может быть отдельное примечание'],
  ['Услуги','Сравнение вариантов',20,43,'Две или три колонки с планами, фотографиями или без иллюстраций. Сохранить одинаковый масштаб схем'],
- ['Услуги','Материалы и пояснения',31,38,'Пара схем с подписями и поясняющие карточки. Предусмотреть версию без схем и вариант с образцами фактур'],
+ ['Услуги','Карточки с пояснениями',21,38,'Показать на примере авторского надзора, как оформить короткие пояснения с иконками и заголовками разной длины'],
  ['Услуги','Чек-лист подготовки',24,39,'Заголовок и действие слева, список с отметками справа. Для состава документов заменить отметки иконками листа'],
  ['Услуги','Проверка квартиры',22,40,'Шесть проверок с пояснениями и переходом к примеру осмотрового листа'],
  ['Услуги','Пример осмотрового листа',22,37,'Кнопка просмотра и окно с замечаниями инженера. Показать длинный список с прокруткой и закрытие окна','inspect'],
  ['Услуги','Листалка дизайн-проекта',17,27,'Лист, название, пояснение, переключение и скачивание PDF. Увеличение открывает текущий лист в общем окне просмотра'],
  ['Цены','Навигация по прайсу',49,41,'Семь ссылок на категории цен, включая длинное название коммерческих помещений'],
- ['Цены','Таблица расценок',49,10,'Заголовок группы, подгруппы, услуга, единица и цена. Показать длинные названия, цену по запросу и возврат к разделам','#otdelka'],
+ ['Цены','Таблица расценок',49,10,'Заголовок раздела, услуга, единица и цена. Показать длинные названия и возврат к разделам','#obekty'],
  ['Цены','Ставка над тарифами',8,8,'Добавить над готовыми тарифами строку с ценой отдельного вида ремонта и переходом в калькулятор','structure'],
  ['Цены','Стоимость отдельной услуги',22,42,'Ставка, условия и действия рядом с заголовком. Использовать также для расчёта стоимости дизайна','quote'],
  ['Цены','Пример сметы и факторы стоимости',12,42,'Показать расчёт, итог, факторы стоимости и кнопку просмотра. Для демонтажа нужны две группы факторов, для отдельных работ достаточно одной строки'],
@@ -4324,6 +4324,10 @@ const designTasks=[
  ['Поля и состояния','Поля расчёта для помещений и дизайна',48,9,'Добавить назначение помещения, состояние и время работ. Для дизайна показать тип объекта и скидку при заказе ремонта','modes'],
  ['Поля и состояния','Дата и время приёмки',22,35,'Добавить в готовую форму поля даты и времени. Показать заполненное поле и ошибку при выборе прошедшей даты','date']
 ]
+// Ссылки на выданные ранее задания сохраняют свои номера
+const designTasks=designSources.filter(([, ,id])=>id<25||id>42)
+ .sort((a,b)=>Number([44,55,45,43].includes(a[2]))-Number([44,55,45,43].includes(b[2])))
+ .map(row=>[[44,55,45,43].includes(row[2])?'Блог, вакансии и о компании':row[0],...row.slice(1,5),row[5],designSources.indexOf(row)+1])
 let board,boardTitle
 const isLongPage=()=>location.hash==='#/blocks'
 const isBoard=()=>isLongPage()||/^#\/designer(?:#|$)/.test(location.hash)
@@ -4339,7 +4343,7 @@ function designBoard(){
  root.append(style)
  const groups=[...new Set(designTasks.map(r=>r[0]))]
  const number=i=>String(i+1).padStart(2,'0')
- const url=i=>'#/designer#'+number(i)
+ const url=i=>'#/designer#'+number(designTasks[i][6]-1)
  const start=document.createElement('div')
  start.innerHTML=`<header><div class="row"><a href="#/" class="brand">ГЕФЕСТ</a><span>Задание дизайнеру</span><a class="source" href="#/blocks">Все блоки подряд</a><a class="source" href="#pages">Все страницы</a></div></header>
  <main><div class="intro"><h1>Блоки внутренних страниц</h1><p>Для каждого примера подготовить макеты для компьютера и телефона. Общие блоки, стили и компоненты взять с главной. Красным отмечены материалы на согласование. Чтобы проверить интерактивные элементы, откройте ссылку с названием страницы рядом с заданием.</p></div>
@@ -4367,7 +4371,7 @@ function designBoard(){
   if(plain!==host.classList.contains('continuous')){
    host.classList.toggle('continuous',plain)
    const top=list.children[1].querySelector('.preview').shadowRoot
-   const introPage=getPage(plain?12:44)
+   const introPage=getPage(plain?12:47)
    fill(top,'#b4 h1',introPage.h1)
    fill(top,'#b4 p',introPage.copy.lead)
    phone=window.innerWidth<981
@@ -4437,7 +4441,9 @@ function designBoard(){
   showRoute(false,p.url)
   const task=document.createElement('article')
   task.className='task'
-  task.innerHTML='<div class="guide"><div><small>'+number(i)+'　/　'+group+'</small><h2><a href="'+url(i)+'">'+title+'</a></h2><p>'+brief+'</p></div><a target="_blank" rel="noopener" class="source" href="#'+p.url+'#b'+b+'">'+esc(p.name)+' ↗</a></div>'
+  task.innerHTML='<div class="guide"><div><small>'+number(i)+'　/　'+group+'</small><h2><a href="'+url(i)+'">'+title+'</a></h2><p>'+brief+'</p></div><a target="_blank" rel="noopener" class="source" href="#'+p.url+(part==='#obekty'?part:'#b'+b)+'">'+esc(p.name)+' ↗</a></div>'
+  task.dataset.sample=designTasks[i][6]
+  if([44,55,45,43].includes(id))task.classList.add('later')
   list.append(task)
   const block=$('#b'+b)
   if(part==='pdf'){openHouseEstimate();popup(task)}
@@ -4463,8 +4469,8 @@ function designBoard(){
   }else if(part==='structure'){
    const c=snapshot(task,pick(block,'.reviewRate'),'inset')
    c.classList.add('rateExample')
-  }else if(part==='#otdelka'){
-   const c=snapshot(task,$('#otdelka'),'inset priceMain')
+  }else if(part==='#obekty'){
+   const c=snapshot(task,$('#obekty'),'inset priceMain')
    const sub=childrenOf(c,'.otherPrice')[1]
    if(sub)for(let next=sub;next;next=next.nextElementSibling)next.hidden=true
   }else if(part==='quote'){
@@ -4486,9 +4492,9 @@ function designBoard(){
     if(pick(innerRoot,'[data-reset-filter]'))snapshot(task,pick(innerRoot,'[data-reset-filter]').parentElement,'inset')
    }
    if(id===20&&b===43){
-    showRoute(false,getPage(26).url)
+    showRoute(false,getPage(22).url)
     snapshot(task,$('#b43'))
-    pick(task,'.guide').insertAdjacentHTML('beforeend','<a class="source" href="#'+getPage(26).url+'#b43" target="_blank" rel="noopener">Штукатурка стен ↗</a>')
+    pick(task,'.guide').insertAdjacentHTML('beforeend','<a class="source" href="#'+getPage(22).url+'#b43" target="_blank" rel="noopener">Приёмка квартиры ↗</a>')
    }
    if(id===31&&b===38){
     showRoute(false,getPage(30).url)
@@ -4538,16 +4544,17 @@ small{font-size:13px;color:var(--a);font-weight:550;font-variant-numeric:tabular
 :host(.continuous) .list .task,:host(.continuous) .list .preview{max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:white}
 :host(.continuous) .preview{user-select:text}
 :host(.continuous) .list{display:flex;flex-direction:column}
-:host(.continuous) .task:nth-child(5){order:5}
-:host(.continuous) .task:last-child{order:2}
-:host(.continuous) .task:nth-child(27),:host(.continuous) .task:nth-child(28){order:3}
+:host(.continuous) .task.later{order:6}
+:host(.continuous) .task[data-sample="5"]{order:5}
+:host(.continuous) .task[data-sample="29"]{order:2}
+:host(.continuous) .task[data-sample="27"],:host(.continuous) .task[data-sample="28"]{order:3}
 @media(min-width:981px){
  :host(.continuous) .list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  :host(.continuous) .task{grid-column:1/-1}
- :host(.continuous) .task:nth-child(27){grid-column:1;grid-row:span 2}
- :host(.continuous) .list .task:last-child{order:4;grid-column:2/4}
- :host(.continuous) .task:nth-child(28){grid-column:2/4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- :host(.continuous) .task:nth-child(28) .preview{width:100%}
+ :host(.continuous) .task[data-sample="27"]{grid-column:1;grid-row:span 2}
+ :host(.continuous) .list .task[data-sample="29"]{order:4;grid-column:2/4}
+ :host(.continuous) .task[data-sample="28"]{grid-column:2/4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ :host(.continuous) .task[data-sample="28"] .preview{width:100%}
 }
 @media(hover:hover){a:hover{color:var(--a);text-decoration:underline}}
 .guide .source+.source{margin-left:0}.guide .source{min-width:120px}.guide div{min-width:0}.preview+.preview{border-top:1px solid #dce3eb}@media(max-width:980px){.contents{grid-template-columns:repeat(2,minmax(0,1fr))}.guide{display:block}.guide .source{display:inline-block;margin-top:14px;margin-right:12px;text-align:left}.views{display:none}}
