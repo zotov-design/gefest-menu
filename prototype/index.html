@@ -4290,6 +4290,245 @@ const flatContact={
  9:'Менеджер согласует с вами образцы и уточнения к чертежам до закупки и монтажа.'
 }
 
+// Служебная страница. В задании один образец на композицию.
+const designTasks=[
+ ['Навигация','Хлебные крошки',12,2,'Показать вложенность раздела и перенос длинного названия текущей страницы'],
+ ['Навигация','Заголовок информационной страницы',44,4,'Заголовок и вводный текст без обложки. Один шаблон для блога, портфолио, вакансий и других разделов'],
+ ['Навигация','Выбор раздела услуг',17,5,'Карточки со ссылками на дочерние страницы. Предусмотреть от трёх до пяти ссылок и длинные названия'],
+ ['Навигация','Выбор задачи для заявки',25,5,'Показать обычную и выбранную карточку. Название выбранной задачи попадает в форму'],
+ ['Навигация','Смежные услуги',15,19,'Группа ссылок над футером. Этот же шаблон использовать для ссылок по теме статьи и полезных разделов'],
+ ['Услуги','Состав работ',8,7,'Иллюстрация и список работ с пояснениями. Под списком может быть отдельное примечание'],
+ ['Услуги','Сравнение вариантов',20,43,'Две или три колонки с планами, фотографиями или без иллюстраций. Сохранить одинаковый масштаб схем'],
+ ['Услуги','Материалы и пояснения',31,38,'Пара схем с подписями и поясняющие карточки. Предусмотреть версию без схем и вариант с образцами фактур'],
+ ['Услуги','Чек-лист подготовки',24,39,'Заголовок и действие слева, список с отметками справа. Для состава документов заменить отметки иконками листа'],
+ ['Услуги','Проверка квартиры',22,40,'Шесть проверок с пояснениями и переходом к примеру осмотрового листа'],
+ ['Услуги','Пример осмотрового листа',22,37,'Кнопка просмотра и окно с замечаниями инженера. Показать длинный список с прокруткой и закрытие окна','inspect'],
+ ['Услуги','Листалка дизайн-проекта',17,27,'Лист, название, пояснение, переключение и скачивание PDF. Увеличение открывает текущий лист в общем окне просмотра'],
+ ['Цены','Навигация по прайсу',49,41,'Семь ссылок на категории цен, включая длинное название коммерческих помещений'],
+ ['Цены','Таблица расценок',49,10,'Заголовок группы, подгруппы, услуга, единица и цена. Показать длинные названия, цену по запросу и возврат к разделам','#otdelka'],
+ ['Цены','Ставка над тарифами',8,8,'Добавить над готовыми тарифами строку с ценой отдельного вида ремонта и переходом в калькулятор','structure'],
+ ['Цены','Стоимость отдельной услуги',22,42,'Ставка, условия и действия рядом с заголовком. Использовать также для расчёта стоимости дизайна','quote'],
+ ['Цены','Пример сметы и факторы стоимости',12,42,'Показать расчёт, итог, факторы стоимости и кнопку просмотра. Для демонтажа нужны две группы факторов, для отдельных работ достаточно одной строки'],
+ ['Цены','Просмотр документа',10,42,'Общее окно для смет и проектов. Предусмотреть один лист и несколько, перелистывание, загрузку и увеличение чертежа','pdf'],
+ ['Портфолио','Фильтры портфолио',47,14,'Два списка, выбранные значения, сброс и пустая выдача. Карточки готовых проектов берём с главной','filters'],
+ ['Портфолио','Дополнение к карточке проекта',47,13,'В окне проекта добавить пояснение и раскрывающиеся подробности. Галерея фотографий уже готова','case'],
+ ['Студия','Карточка статьи',44,30,'Обложка, заголовок, краткое описание и переход к материалу'],
+ ['Студия','Статья и подробная вакансия',55,31,'Один шаблон с оглавлением и разделами текста. В конце вакансии поставить кнопку «Написать нам»'],
+ ['Студия','Открытые вакансии',45,32,'Должность, зарплата, короткие тезисы и два действия. По кнопке «Написать нам» открывается форма с именем и телефоном','jobs'],
+ ['Студия','Оставить отзыв',46,44,'Приглашение оставить отзыв на внешней площадке и ссылки на другие разделы','feedback'],
+ ['Студия','Пример отчёта о работах',43,29,'Показать пример сообщения и список выполненных работ. Этот же формат подходит для разбора отзывов','.evidenceTrial'],
+ ['Студия','Связаться со студией',50,21,'Телефон, часы работы, почта, мессенджеры и адрес офиса. Взять оформление ссылок из футера'],
+ ['Поля и состояния','Расчёт по этажам и выбор услуги',48,9,'В готовом калькуляторе добавить выбор услуги, режим общей площади или отдельных этажей и поля для второго и третьего этажа','levels'],
+ ['Поля и состояния','Поля расчёта для помещений и дизайна',48,9,'Добавить назначение помещения, состояние и время работ. Для дизайна показать тип объекта и скидку при заказе ремонта','modes'],
+ ['Поля и состояния','Дата и время приёмки',22,35,'Добавить в готовую форму поля даты и времени. Показать заполненное поле и ошибку при выборе прошедшей даты','date']
+]
+let board,boardTitle
+const isBoard=()=>/^#\/designer(?:#|$)/.test(location.hash)
+function designBoard(){
+ if(modal.open)modal.close()
+ if(board){board.hidden=false;$('#studio').inert=true;document.title='Блоки для дизайнера · Гефест';board.focusTask();return}
+ boardTitle=document.title
+ const host=board=document.createElement('div')
+ host.id='designBoard'
+ const root=host.attachShadow({mode:'open'})
+ const style=document.createElement('style')
+ style.textContent=designerCSS
+ root.append(style)
+ const groups=[...new Set(designTasks.map(r=>r[0]))]
+ const number=i=>String(i+1).padStart(2,'0')
+ const url=i=>'#/designer#'+number(i)
+ const start=document.createElement('div')
+ start.innerHTML=`<header><div class="row"><a href="#/" class="brand">ГЕФЕСТ</a><span>Задание дизайнеру</span><a class="source" href="#pages">Все страницы</a></div></header>
+ <main><div class="intro"><h1>Блоки внутренних страниц</h1><p>Для каждого примера подготовить макеты для компьютера и телефона. Общие блоки, стили и компоненты взять с главной. Красным отмечены материалы на согласование. Чтобы проверить интерактивные элементы, откройте ссылку с названием страницы рядом с заданием.</p></div>
+ <div class="tools"><select aria-label="Перейти к блоку"><option value="">Все задания · ${designTasks.length}</option>${groups.map(g=>'<optgroup label="'+g+'">'+chart(designTasks,([group,t],i)=>group===g?'<option value="'+url(i)+'">'+number(i)+'　'+t+'</option>':'')+'</optgroup>').join('')}</select><div class="views"><button data-size="desktop">Компьютер</button><button data-size="mobile">Телефон</button></div><a href="#/designer" class="up">К началу ↑</a></div>
+ <div class="contents">${groups.map(g=>'<section><h2>'+g+'</h2>'+chart(designTasks,([group,t],i)=>group===g?'<a href="'+url(i)+'"><small>'+number(i)+'</small>'+t+'</a>':'')+'</section>').join('')}</div>
+ <div class="list"></div></main>`
+ root.append(start)
+ const list=pick(root,'.list'),select=pick(root,'select')
+ const sheets=[...document.querySelectorAll('style')].map(e=>e.textContent).join('\n')
+ const sheet=new CSSStyleSheet()
+ sheet.replaceSync(sheets.replaceAll('@scope (:root)', '@scope (.sampleRoot)')+'\n'+designerPreviewCSS)
+ let phone=window.innerWidth<981
+ const currentItem=()=>Math.max(0,childrenOf(list,'.task').filter(a=>a.getBoundingClientRect().top<=100).length-1)
+ function view(){
+  childrenOf(root,'[data-size]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.size==='mobile')===phone)))
+  list.classList.toggle('phone',phone)
+  childrenOf(list,'.preview').forEach(x=>pick(x.shadowRoot,'#screen').className=phone?'mobile':'desktop')
+ }
+ window.addEventListener('resize',()=>{
+  if(window.innerWidth<=980&&!phone){phone=true;view()}
+ })
+ host.focusTask=()=>{
+  const idx=designTasks.findIndex((r,i)=>url(i)===location.hash)
+  select.value=idx<0?'':url(idx)
+  if(idx<0)host.scrollTop=0
+  else list.children[idx].scrollIntoView({block:'start'})
+ }
+ select.onchange=()=>{location.hash=select.value||'#/designer';host.focusTask()}
+ childrenOf(root,'[data-size]').forEach(x=>x.onclick=()=>{
+  const i=select.value&&Math.abs(list.children[select.selectedIndex-1].getBoundingClientRect().top)<650?select.selectedIndex-1:currentItem(),atTop=host.scrollTop<list.offsetTop-90
+  phone=x.dataset.size==='mobile';view()
+  if(!atTop){list.children[i].scrollIntoView({block:'start'});select.value=url(i)}
+ })
+ const copy=el=>{
+  const elSource=el
+  const clone=el.cloneNode(true)
+  childrenOf(clone,'select').forEach((el,i)=>el.selectedIndex=childrenOf(elSource,'select')[i]?.selectedIndex??0)
+  return clone
+ }
+ function snapshot(task,el,kind=''){
+  const wrap=document.createElement('div')
+  wrap.className='preview'
+  const scope=wrap.attachShadow({mode:'open'})
+  scope.adoptedStyleSheets=[sheet]
+  scope.innerHTML='<div class="sampleRoot"><div id="screen"><div id="page" class="gf"><div class="internal '+kind+'" data-route-id="'+current.id+'"></div></div></div></div>'
+  const frame=pick(scope,'.internal')
+  for(const graphic of childrenOf(el,'svg[viewBox]'))if(+graphic.getAttribute('viewBox').split(' ')[2]>100)frame.classList.add('hasDiagram')
+  const clone=copy(el)
+  if(frame.classList.contains('hasDiagram'))for(const graphic of childrenOf(clone,'svg[viewBox]')){
+   if(+graphic.getAttribute('viewBox').split(' ')[2]>100){
+    graphic.style.setProperty('width',graphic.matches('.art')?'var(--schemeWidth)':'100%','important')
+    graphic.style.setProperty('height','auto','important')
+   }
+  }
+  frame.append(clone)
+  pick(scope,'#screen').inert=true
+  task.append(wrap)
+  return clone
+ }
+ function popup(task){
+  const node=modal.cloneNode(true)
+  node.setAttribute('open','')
+  snapshot(task,node,'dialogView')
+  modal.close()
+ }
+ for(const [i,[group,title,id,b,brief,part]] of designTasks.entries()){
+  const p=getPage(id)
+  showRoute(false,p.url)
+  const task=document.createElement('article')
+  task.className='task'
+  task.innerHTML='<div class="guide"><div><small>'+number(i)+'　/　'+group+'</small><h2><a href="'+url(i)+'">'+title+'</a></h2><p>'+brief+'</p></div><a target="_blank" rel="noopener" class="source" href="#'+p.url+'#b'+b+'">'+esc(p.name)+' ↗</a></div>'
+  list.append(task)
+  const block=$('#b'+b)
+  if(part==='pdf'){openHouseEstimate();popup(task)}
+  else if(part==='case'){
+   const node=document.createElement('div')
+   node.innerHTML=caseDetails(1)
+   pick(node,'details').open=true
+   snapshot(task,node,'inset')
+  }else if(part==='levels'){
+   chooseEstimator(1);$('#levelCount').selectedIndex=2;refreshEstimator()
+   snapshot(task,pick(block,'.estimate>div'),'fields')
+  }else if(part==='modes'){
+   for(const k of [2,3]){
+    chooseEstimator(k)
+    const col=pick(block,'.estimate>div')
+    const clone=snapshot(task,col,'fields')
+    for(const child of clone.children)if(!child.matches('[data-variant="'+k+'"],#tlabel'))child.hidden=true
+   }
+  }else if(part==='date'){
+   const form=pick(block,'form').cloneNode(true)
+   for(const field of form.children)if(!pick(field,'input[type=date],input[type=time]'))field.hidden=true
+   snapshot(task,form,'fields')
+  }else if(part==='structure'){
+   const c=snapshot(task,pick(block,'.reviewRate'),'inset')
+   c.classList.add('rateExample')
+  }else if(part==='#otdelka'){
+   const c=snapshot(task,$('#otdelka'),'inset priceMain')
+   const sub=childrenOf(c,'.otherPrice')[1]
+   if(sub)for(let next=sub;next;next=next.nextElementSibling)next.hidden=true
+  }else if(part==='quote'){
+   const c=snapshot(task,block)
+   childrenOf(c,'.exBrief').forEach(e=>e.hidden=true)
+  }else if(part==='feedback'){
+   const c=snapshot(task,block)
+   childrenOf(c,'.evidenceTrial').forEach(e=>e.hidden=true)
+  }else if(part==='.evidenceTrial')snapshot(task,pick(block,part),'inset')
+  else {
+   const c=snapshot(task,block)
+   if(part==='inspect'){pick(block,'button').click();popup(task)}
+   if(part==='jobs'){jobForm(53);popup(task)}
+   if(part==='filters'){
+    $('#roomsFilter').selectedIndex=5;$('#workFilter').selectedIndex=1;filterPortfolio()
+    pick(c,'#roomsFilter').selectedIndex=5
+    pick(c,'#workFilter').selectedIndex=1
+    pick(c,'.wrap').append($('#found').cloneNode(true))
+    if(pick(innerRoot,'[data-reset-filter]'))snapshot(task,pick(innerRoot,'[data-reset-filter]').parentElement,'inset')
+   }
+   if(id===20&&b===43){
+    showRoute(false,getPage(26).url)
+    snapshot(task,$('#b43'))
+    pick(task,'.guide').insertAdjacentHTML('beforeend','<a class="source" href="#'+getPage(26).url+'#b43" target="_blank" rel="noopener">Штукатурка стен ↗</a>')
+   }
+   if(id===31&&b===38){
+    showRoute(false,getPage(30).url)
+    snapshot(task,$('#b38'))
+    pick(task,'.guide').insertAdjacentHTML('beforeend','<a class="source" href="#'+getPage(30).url+'#b38" target="_blank" rel="noopener">Декоративная штукатурка ↗</a>')
+   }
+   if(id===25){
+    pick(c,'[data-choice]').setAttribute('aria-pressed','true')
+    fill(c,'#picked','Выбрано — '+pick(c,'[data-choice]').dataset.choice)
+   }
+  }
+ }
+ showRoute(false,'/')
+ view()
+ document.body.append(host)
+ $('#studio').inert=true
+ document.title='Блоки для дизайнера · Гефест'
+ host.focusTask()
+ document.fonts.ready.then(()=>{if(board===host&&location.hash.includes('#/designer#'))host.focusTask()})
+}
+const designerCSS=`
+:host([hidden]){display:none}:host{position:fixed;inset:0;display:block;z-index:9999;overflow:auto;background:#edf1f6;color:#172431;font:16px/1.45 Geist,Arial,sans-serif;--pad:clamp(20px,4vw,82px);--a:#214fc9;overflow-anchor:none}
+*{box-sizing:border-box}a{text-decoration:none;color:inherit}p,h1,h2{margin:0}button,select{font:inherit;color:inherit;cursor:pointer}
+header,.tools{background:white;border-bottom:1px solid #dce3eb}
+.row,.intro,.tools,.guide,.contents{padding-inline:var(--pad)}
+.row,.tools,.guide{display:flex;align-items:center;gap:20px}
+.row{height:68px;font-size:14px}.brand{font:700 23px Georgia,serif;letter-spacing:-.06em}.row span{color:#586b80;border-left:1px solid #ccd4df;padding-left:20px}
+.source{color:var(--a);font-weight:550;margin-left:auto}
+.intro{padding-block:clamp(30px,4vw,64px);background:white}
+h1{font-size:clamp(36px,4.7vw,76px);letter-spacing:-.055em;font-weight:580;line-height:1.04}
+.intro p,.guide p{color:#475b71;max-width:740px;margin-top:16px;font-size:clamp(16px,1.3vw,20px)}
+.tools{position:sticky;top:0;z-index:5;padding-block:12px;box-shadow:0 3px 14px #25375308;font-size:14px}
+select{max-width:480px;flex:1;min-width:0;background:#f1f4f8;border:1px solid #dbe3ec;padding:11px 13px;border-radius:9px;text-overflow:ellipsis}
+.views{display:flex;margin-left:auto;border-radius:9px;padding:3px;background:#edf1f6}
+button{border:none;background:none;border-radius:7px;padding:8px 14px}
+[aria-pressed=true]{background:var(--a);color:white}.up{font-weight:550}
+.contents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 3vw;padding-block:38px 56px}
+.contents h2{font-size:20px;margin-bottom:12px;letter-spacing:-.035em}.contents a{display:flex;gap:13px;border-top:1px solid #d4ddea;padding:9px 0;font-size:15px}
+small{font-size:13px;color:var(--a);font-weight:550;font-variant-numeric:tabular-nums}
+.contents small{padding-top:2px}.task{scroll-margin-top:72px;margin:0 auto 34px;background:white}
+.guide{padding-block:28px;justify-content:space-between;border-top:3px solid var(--a);border-bottom:1px solid #dce3ec;background:#f7f9fc}
+.guide h2{font-size:clamp(25px,2.4vw,39px);line-height:1.15;letter-spacing:-.04em;margin-top:6px}.guide p{margin-top:8px;font-size:16px}.guide .source{font-size:14px;max-width:230px;flex-shrink:0;text-align:right}
+.preview{margin:auto;overflow:hidden;background:white}.phone .preview{max-width:390px;box-shadow:0 0 0 1px #dae2eb}
+.phone .task{background:#e5eaf1}
+@media(hover:hover){a:hover{color:var(--a);text-decoration:underline}}
+.guide .source+.source{margin-left:0}.guide .source{min-width:120px}.guide div{min-width:0}.preview+.preview{border-top:1px solid #dce3eb}@media(max-width:980px){.contents{grid-template-columns:repeat(2,minmax(0,1fr))}.guide{display:block}.guide .source{display:inline-block;margin-top:14px;margin-right:12px;text-align:left}.views{display:none}}
+@media(max-width:680px){.contents{grid-template-columns:1fr;gap:24px}.row span{display:none}.row{height:56px}.tools{gap:10px}.up{font-size:13px}select{padding:10px 6px}.guide{padding-block:22px}.task{margin-bottom:20px}}
+`
+const designerPreviewCSS=`
+#screen,#screen.mobile,#screen.desktop{display:block;position:relative;overflow:hidden;height:auto;min-height:0;width:100%;max-width:none;transform:none;border:0;border-radius:0;box-shadow:none;background:white}
+#screen .gf{width:100%;display:block;--schemeWidth:62%}#screen.mobile .gf{--schemeWidth:48%}
+#screen .gf .internal{display:flow-root}
+#screen .internal.inset{max-width:1350px;padding:38px var(--pad);margin:auto}
+#screen .internal.fields{max-width:680px;padding:28px var(--pad);margin:auto}
+#screen .internal.fields label{display:block;margin:10px 0}
+#screen .internal.fields :is(select,input:not([type=checkbox])){display:block;width:100%;padding:12px;border:1px solid #ccd7e5;background:white;border-radius:8px;font:inherit;color:inherit}
+#screen .dialogView{background:#edf1f6;padding:24px 12px}
+#screen #modal{display:block;position:relative;inset:auto;max-height:none;height:auto;margin:auto;max-width:100%;transform:none;opacity:1}
+#screen #modalBody{max-height:none;overflow:visible}
+#screen [hidden]{display:none!important}
+#screen .internal .evidenceTrial{margin-top:0}
+#screen .internal .articleLayout aside{position:static}
+#screen .gf .internal svg.floor,#screen .gf .internal .tradeStudy svg,#screen .gf .internal svg.art{display:block;width:100%!important;height:auto!important;max-width:100%;margin-bottom:16px}
+#screen .gf .internal .scope svg.art{width:62%!important}
+#screen.mobile .gf .internal .scope svg.art{width:48%!important}
+#screen .internal .tradeStudy figure{min-width:0;margin-inline:0}
+#screen .internal .fields input{min-width:0}
+#screen.mobile .internal.fields,#screen.mobile .internal.inset{padding:24px 20px}
+`
+
 const $bar=$('.bar'),picker=document.createElement('select')
 picker.setAttribute('aria-label','Выбрать страницу')
 picker.id='choosePage'
@@ -4307,7 +4546,7 @@ function directory(){
   })
   return '<section><h3>'+label+'</h3>'+links.join('')+'</section>'
  })
- pop('Гефест · 56 страниц',`<div class="directory"><p>Главная и 55 внутренних страниц. ${red('Красным')} отмечены данные для сверки. В нижней панели можно перейти к нужному блоку и переключить вид для телефона или компьютера</p><label>Найти страницу<input type="search" placeholder="Например, приёмка или стяжка" autocomplete="off"></label><div class="catalogue">${sections.join('')}</div><p class="noMatch" role="status" hidden>Ничего не найдено. Попробуйте другое название</p></div>`,true)
+ pop('Гефест · 56 страниц',`<div class="directory"><p>Главная и 55 внутренних страниц. <a class="flat" href="#/designer">Блоки для дизайнера ↗</a> ${red('Красным')} отмечены данные для сверки. В нижней панели можно перейти к нужному блоку и переключить вид для телефона или компьютера</p><label>Найти страницу<input type="search" placeholder="Например, приёмка или стяжка" autocomplete="off"></label><div class="catalogue">${sections.join('')}</div><p class="noMatch" role="status" hidden>Ничего не найдено. Попробуйте другое название</p></div>`,true)
  const key=s=>s.toLowerCase().replaceAll('ё','е').trim()
  $('.directory input').oninput=e=>{
   const s=key(e.target.value)
@@ -4418,9 +4657,13 @@ function bindInner(p){
  }
  if($('#vacancyDemo'))$('#vacancyDemo').onclick=()=>pop('Пример вакансии · прораб','<p>Демонстрация открытого набора. Вакансия не подтверждена</p><h3>Задачи</h3><p>Организовывать работу мастеров, проверять этапы и готовить отчёты</p><p>Требования, условия, график и оплата — '+red('уточнить')+'</p>'+form('popup','Проверить отклик'))
 }
-function showRoute(back){
+function showRoute(back,sourcePath){
+ if(!sourcePath&&isBoard()){designBoard();return}
+ if(!sourcePath&&board){
+  board.hidden=true;$('#studio').inert=false;document.title=boardTitle
+ }
  cancelAnimationFrame(focusFrame)
- let raw=location.hash.slice(1),[path,anchor]=raw.startsWith('/')?raw.split('#'):['/',raw]
+ let raw=sourcePath||location.hash.slice(1),[path,anchor]=raw.startsWith('/')?raw.split('#'):['/',raw]
  const p=byURL.get(path)||null,changed=current!==p
  if(changed)releaseShared()
  if(modal.open)modal.close()
